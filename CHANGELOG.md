@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.0] — 2026-11-28
+
+### Added
+- In-app updates: when a newer release is on GitHub, the app offers it on launch with its release notes. Tap Update and it downloads the new version and opens Android's installer; one tap on Install finishes the job, and your sign-in and data stay. The first time, Android asks you to allow ClasSync to install apps (7a7a96b, 4acc49d)
+
+[1.4.0]: https://github.com/mahtamun-hoque-fahim/clasSync/compare/v1.3.0...v1.4.0
+
 ## [1.3.0] — 2026-11-28
 
 ### Added
