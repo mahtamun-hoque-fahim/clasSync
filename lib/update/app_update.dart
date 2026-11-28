@@ -75,6 +75,56 @@ Future<UpdateInfo?> checkForUpdate() async {
   }
 }
 
+/// The release notes' markdown as plain lines: `### Added` becomes a heading,
+/// `- item` a bullet; bold/code marks and trailing commit refs like
+/// "(7a7a96b, 4acc49d)" are dropped, since users cannot use them.
+List<({String text, bool heading, bool bullet})> notesLines(String md) {
+  final out = <({String text, bool heading, bool bullet})>[];
+  for (var line in md.split('\n')) {
+    line = line
+        .replaceAll(RegExp(r'\*\*|__|`'), '')
+        .replaceAll(RegExp(r'\s*\((?:[0-9a-f]{7,40}(?:,\s*)?)+\)'), '')
+        .trim();
+    if (line.isEmpty) continue;
+    final heading = RegExp(r'^#+\s*').firstMatch(line);
+    final bullet = RegExp(r'^[-*]\s+').firstMatch(line);
+    if (heading != null) {
+      out.add((text: line.substring(heading.end), heading: true, bullet: false));
+    } else if (bullet != null) {
+      out.add((text: line.substring(bullet.end), heading: false, bullet: true));
+    } else {
+      out.add((text: line, heading: false, bullet: false));
+    }
+  }
+  return out;
+}
+
+Widget _notes(BuildContext context, String md) {
+  final text = Theme.of(context).textTheme;
+  final lines = notesLines(md);
+  if (lines.isEmpty) return const Text('A new version is ready.');
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      for (final l in lines)
+        Padding(
+          padding: EdgeInsets.only(top: l.heading ? 12 : 4),
+          child: l.heading
+              ? Text(l.text, style: text.titleSmall)
+              : l.bullet
+                  ? Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('•  ', style: text.bodyMedium),
+                        Expanded(child: Text(l.text, style: text.bodyMedium)),
+                      ],
+                    )
+                  : Text(l.text, style: text.bodyMedium),
+        ),
+    ],
+  );
+}
+
 /// Offers [info] in a dialog; on Update downloads it and opens the installer.
 Future<void> offerUpdate(BuildContext context, UpdateInfo info) async {
   final go = await showDialog<bool>(
@@ -82,7 +132,7 @@ Future<void> offerUpdate(BuildContext context, UpdateInfo info) async {
     builder: (context) => AlertDialog(
       title: Text('Update to v${info.version}'),
       content: SingleChildScrollView(
-        child: Text(info.notes.isEmpty ? 'A new version is ready.' : info.notes),
+        child: _notes(context, info.notes),
       ),
       actions: [
         TextButton(

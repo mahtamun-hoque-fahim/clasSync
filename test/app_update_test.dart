@@ -28,4 +28,15 @@ void main() {
   test('a release without an APK offers nothing', () {
     expect(parseRelease({'tag_name': 'v1.4.0', 'assets': []}), isNull);
   });
+
+  test('notesLines turns release markdown into plain lines', () {
+    final lines = notesLines(
+      '### Added\n\n- **In-app** updates for `apk` (7a7a96b, 4acc49d)\nPlain line\n',
+    );
+    expect(lines, [
+      (text: 'Added', heading: true, bullet: false),
+      (text: 'In-app updates for apk', heading: false, bullet: true),
+      (text: 'Plain line', heading: false, bullet: false),
+    ]);
+  });
 }
