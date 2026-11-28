@@ -5,6 +5,7 @@ import 'package:classync/model/ct.dart';
 import 'package:classync/model/routine.dart';
 import 'package:classync/model/today.dart';
 import 'package:classync/theme.dart';
+import 'package:classync/ui/exam_routine.dart';
 import 'package:classync/ui/grid_page.dart';
 import 'package:classync/ui/home_page.dart';
 import 'package:classync/ui/settings_page.dart';
@@ -188,5 +189,41 @@ void main() {
     final now = tester.getTopLeft(find.text('Next'));
     expect(today.dx, greaterThan(now.dx + 300));
     await finish(tester);
+  });
+
+  testWidgets('exam mode shows the exam routine instead of classes',
+      (tester) async {
+    final soon = DateTime.now().add(const Duration(days: 3));
+    String two(int v) => v.toString().padLeft(2, '0');
+    final r = Routine(
+      accent: 'blue',
+      days: const ['Sun'],
+      periods: const [Period('09:30', '10:20')],
+      teachers: const {},
+      cells: const {
+        'Sun': [ClassCell(course: 'DLD', teacher: '', room: '1')],
+      },
+      mode: 'exam',
+      exams: [
+        Exam(
+          course: 'STAT',
+          date: '${soon.year}-${two(soon.month)}-${two(soon.day)}',
+        ),
+      ],
+    );
+    await pump(tester, FakeRepo(r), unlocked: true);
+    await tester.pump();
+    expect(find.text('Exam routine'), findsOneWidget);
+    expect(find.text('In 3 days'), findsOneWidget);
+    expect(find.text('Next'), findsNothing);
+    await finish(tester);
+  });
+
+  test('exam countdown counts calendar days', () {
+    final now = DateTime(2026, 12, 10, 20);
+    expect(examCountdown(DateTime(2026, 12, 10, 21), now), 'Today');
+    expect(examCountdown(DateTime(2026, 12, 10, 9), now), 'Done');
+    expect(examCountdown(DateTime(2026, 12, 11, 9), now), 'Tomorrow');
+    expect(examCountdown(DateTime(2026, 12, 17, 9), now), 'In 7 days');
   });
 }

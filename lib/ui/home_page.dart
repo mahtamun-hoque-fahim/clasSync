@@ -12,6 +12,7 @@ import '../model/routine.dart';
 import '../model/today.dart';
 import '../theme.dart';
 import 'ct_editor.dart';
+import 'exam_routine.dart';
 import 'grid_page.dart';
 import 'settings_page.dart';
 import 'sync_error.dart';
@@ -105,9 +106,7 @@ class _HomePageState extends State<HomePage> {
 
   Widget _ctSection(List<String> courses) {
     final now = DateTime.now();
-    final cts = _ctsData
-        .where((ct) => ct.at.isAfter(now))
-        .toList()
+    final cts = _ctsData.where((ct) => ct.at.isAfter(now)).toList()
       ..sort((a, b) => a.at.compareTo(b.at));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -150,9 +149,8 @@ class _HomePageState extends State<HomePage> {
 
   Future<void> _open(Widget page) async {
     if (!await _scheduler.unlock() || !mounted) return;
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => page),
-    );
+    await Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => page));
   }
 
   @override
@@ -188,18 +186,35 @@ class _HomePageState extends State<HomePage> {
           // The Now card walks the full state timeline: class, lab,
           // homecoming, home, incoming, day off, near, exam countdown.
           final state = nowState(r, _ctsData, now);
+          // Exam mode has no classes: the exam routine replaces the Next
+          // card, today's periods and the week grid.
+          final exams = r.mode == 'exam';
+          final examHeader = Padding(
+            padding: const EdgeInsets.all(8),
+            child: Text(
+              'Exam routine',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+          );
+          final examRoutine = ExamRoutine(routine: r, now: now);
           final main = [
             _StateCard(state: state, accent: r.accent),
-            _SlotCard(
-              label: 'Next',
-              slot: t.next,
-              empty: t.isClassDay ? 'No more classes today' : 'No classes today',
-            ),
+            if (!exams)
+              _SlotCard(
+                label: 'Next',
+                slot: t.next,
+                empty: t.isClassDay
+                    ? 'No more classes today'
+                    : 'No classes today',
+              ),
             _ctSection(r.courseNames()),
           ];
           final todayHeader = Padding(
             padding: const EdgeInsets.all(8),
-            child: Text('Today', style: Theme.of(context).textTheme.titleMedium),
+            child: Text(
+              'Today',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
           );
           final todayRows = [
             for (final (period, cell) in t.periods)
@@ -217,7 +232,11 @@ class _HomePageState extends State<HomePage> {
                   padding: const EdgeInsets.all(12),
                   children: [
                     ...main,
-                    if (t.isClassDay) ...[
+                    if (exams) ...[
+                      const SizedBox(height: 12),
+                      examHeader,
+                      examRoutine,
+                    ] else if (t.isClassDay) ...[
                       const SizedBox(height: 12),
                       todayHeader,
                       ...todayRows,
@@ -245,31 +264,37 @@ class _HomePageState extends State<HomePage> {
                               flex: 4,
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  todayHeader,
-                                  if (t.isClassDay)
-                                    ...todayRows
-                                  else
-                                    const Card(
-                                      child: ListTile(
-                                        leading: Icon(Icons.event_busy_outlined),
-                                        title: Text('No classes today'),
-                                      ),
-                                    ),
-                                ],
+                                children: exams
+                                    ? [examHeader, examRoutine]
+                                    : [
+                                        todayHeader,
+                                        if (t.isClassDay)
+                                          ...todayRows
+                                        else
+                                          const Card(
+                                            child: ListTile(
+                                              leading: Icon(
+                                                Icons.event_busy_outlined,
+                                              ),
+                                              title: Text('No classes today'),
+                                            ),
+                                          ),
+                                      ],
                               ),
                             ),
                           ],
                         ),
-                        const SizedBox(height: 24),
-                        Padding(
-                          padding: const EdgeInsets.all(8),
-                          child: Text(
-                            'This week',
-                            style: Theme.of(context).textTheme.titleMedium,
+                        if (!exams) ...[
+                          const SizedBox(height: 24),
+                          Padding(
+                            padding: const EdgeInsets.all(8),
+                            child: Text(
+                              'This week',
+                              style: Theme.of(context).textTheme.titleMedium,
+                            ),
                           ),
-                        ),
-                        WeekGrid(routine: r, repo: widget.repo),
+                          WeekGrid(routine: r, repo: widget.repo),
+                        ],
                       ],
                     ),
                   ),
@@ -413,11 +438,13 @@ class _StateCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 2),
                         Text.rich(
-                          TextSpan(children: [
-                            TextSpan(text: state.title),
-                            if (state.tail.isNotEmpty)
-                              TextSpan(text: ' : ${state.tail}'),
-                          ]),
+                          TextSpan(
+                            children: [
+                              TextSpan(text: state.title),
+                              if (state.tail.isNotEmpty)
+                                TextSpan(text: ' : ${state.tail}'),
+                            ],
+                          ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -491,10 +518,7 @@ class _SlotCard extends StatelessWidget {
             children: [
               Text(label),
               const SizedBox(height: 4),
-              Text(
-                slot?.cell.label ?? empty,
-                style: text.titleLarge,
-              ),
+              Text(slot?.cell.label ?? empty, style: text.titleLarge),
               if (slot != null) Text('${slot.period.start}–${slot.period.end}'),
               if (tough) const Text('Snacks before the class.'),
             ],
