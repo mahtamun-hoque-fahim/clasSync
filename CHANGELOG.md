@@ -12,6 +12,7 @@
 - New typeface: Google Sans, with Hind Siliguri for Bengali text (d80b136)
 - Settings sit in a readable centered column on wide screens (6bf34a0)
 - The Now card's text stops growing on wide screens (dd423bf)
+- Home-screen widget lines sit 4% further apart (9d2d435)
 
 ### Fixed
 - Web updates show up on a normal reload; the site no longer serves an hour-old copy after a deploy (2cdefe9)
