@@ -35,6 +35,8 @@ class MainActivity : FlutterActivity() {
                         result.success(allowed)
                     }
                     "isLocked" -> result.success(keyguard.isKeyguardLocked)
+                    "appVersion" -> result.success(AppUpdate.version(this))
+                    "installUpdate" -> AppUpdate.install(this, call.arguments as String, result)
                     "setIconAccent" -> {
                         // Launcher icon background follows the accent swatch;
                         // true when the enabled alias changed, which asks for
