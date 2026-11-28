@@ -76,4 +76,10 @@ void main() {
     await pumpGrid(tester, Routine.empty());
     expect(find.textContaining('Settings'), findsOneWidget);
   });
+
+  testWidgets('a wide screen stretches the cells to fill it', (tester) async {
+    await pumpGrid(tester, routine);
+    final cell = find.ancestor(of: find.text('STAT').first, matching: find.byType(Card));
+    expect(tester.getSize(cell.first).width, greaterThan(150));
+  });
 }

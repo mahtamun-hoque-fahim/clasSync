@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/routine_repo.dart';
 import '../model/routine.dart';
+import '../model/today.dart';
 import '../theme.dart';
 import 'cell_editor.dart';
 import 'sync_error.dart';
@@ -18,15 +19,6 @@ class GridPage extends StatefulWidget {
 class _GridPageState extends State<GridPage> {
   late final Stream<Routine> _routine = widget.repo.watch();
 
-  Future<void> _edit(Routine r, String day, int period) async {
-    final edit = await showCellEditor(
-      context,
-      initial: r.row(day)[period],
-      teachers: r.teachers,
-    );
-    if (edit != null) await widget.repo.save(r.withCell(day, period, edit.cell));
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -39,34 +31,70 @@ class _GridPageState extends State<GridPage> {
           if (r == null) {
             return const Center(child: CircularProgressIndicator());
           }
-          if (r.days.isEmpty || r.periods.isEmpty) {
-            return const Center(
-              child: Padding(
-                padding: EdgeInsets.all(24),
-                child: Text(
-                  'No routine yet. Add days and periods in Settings, or import a JSON file.',
-                  textAlign: TextAlign.center,
-                ),
-              ),
-            );
-          }
           return SingleChildScrollView(
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.all(12),
-              child: _grid(context, r),
-            ),
+            padding: const EdgeInsets.all(12),
+            child: WeekGrid(routine: r, repo: widget.repo),
           );
         },
       ),
     );
   }
+}
 
-  Widget _grid(BuildContext context, Routine r) {
+/// The week as a day x period grid; tapping a cell edits it. Narrow screens
+/// scroll it sideways at a fixed cell width, wide screens stretch the cells
+/// to fill the available width.
+class WeekGrid extends StatelessWidget {
+  final Routine routine;
+  final RoutineRepo repo;
+
+  const WeekGrid({super.key, required this.routine, required this.repo});
+
+  static const double _dayColumn = 56, _minCell = 112;
+
+  Future<void> _edit(BuildContext context, String day, int period) async {
+    final r = routine;
+    final edit = await showCellEditor(
+      context,
+      initial: r.row(day)[period],
+      teachers: r.teachers,
+    );
+    if (edit != null) await repo.save(r.withCell(day, period, edit.cell));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final r = routine;
+    if (r.days.isEmpty || r.periods.isEmpty) {
+      return const Padding(
+        padding: EdgeInsets.all(24),
+        child: Text(
+          'No routine yet. Add days and periods in Settings, or import a JSON file.',
+          textAlign: TextAlign.center,
+        ),
+      );
+    }
+    return LayoutBuilder(
+      builder: (context, box) {
+        final fits =
+            box.maxWidth >= _dayColumn + _minCell * r.periods.length;
+        if (fits) return _grid(context, r, wide: true);
+        return SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: _grid(context, r, wide: false),
+        );
+      },
+    );
+  }
+
+  Widget _grid(BuildContext context, Routine r, {required bool wide}) {
     final text = Theme.of(context).textTheme;
+    final today = dayName(DateTime.now());
     return Table(
-      defaultColumnWidth: const FixedColumnWidth(112),
-      columnWidths: const {0: FixedColumnWidth(48)},
+      defaultColumnWidth: wide
+          ? const FlexColumnWidth()
+          : const FixedColumnWidth(_minCell),
+      columnWidths: const {0: FixedColumnWidth(_dayColumn)},
       defaultVerticalAlignment: TableCellVerticalAlignment.middle,
       children: [
         TableRow(children: [
@@ -83,9 +111,16 @@ class _GridPageState extends State<GridPage> {
         ]),
         for (final day in r.days)
           TableRow(children: [
-            Text(day, style: text.titleSmall),
+            Text(
+              day,
+              style: text.titleSmall?.copyWith(
+                fontWeight: day == today ? FontWeight.w700 : null,
+                color: day == today ? Theme.of(context).colorScheme.primary : null,
+              ),
+            ),
             for (var i = 0; i < r.periods.length; i++)
-              _cell(context, r.accent, r.row(day)[i], () => _edit(r, day, i)),
+              _cell(context, r.accent, r.row(day)[i], wide,
+                  () => _edit(context, day, i)),
           ]),
       ],
     );
@@ -95,6 +130,7 @@ class _GridPageState extends State<GridPage> {
     BuildContext context,
     String accent,
     ClassCell? cell,
+    bool wide,
     VoidCallback onTap,
   ) {
     final text = Theme.of(context).textTheme;
@@ -111,7 +147,7 @@ class _GridPageState extends State<GridPage> {
       child: InkWell(
         onTap: onTap,
         child: SizedBox(
-          height: 72,
+          height: wide ? 84 : 72,
           child: Center(
             child: cell == null
                 ? const Text('—')
@@ -120,7 +156,8 @@ class _GridPageState extends State<GridPage> {
                     children: [
                       Text(
                         cell.course,
-                        style: text.titleSmall?.copyWith(color: ink),
+                        style: (wide ? text.titleMedium : text.titleSmall)
+                            ?.copyWith(color: ink),
                         textAlign: TextAlign.center,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
