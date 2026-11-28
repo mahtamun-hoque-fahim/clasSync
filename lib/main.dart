@@ -9,6 +9,7 @@ import 'alerts/scheduler.dart';
 import 'data/ct_repo.dart';
 import 'data/google_auth.dart';
 import 'data/routine_repo.dart';
+import 'device/favicon.dart';
 import 'device/launcher_icon.dart';
 import 'firebase_options.dart';
 import 'model/ct.dart';
@@ -118,6 +119,7 @@ class _SignedInAppState extends State<_SignedInApp> {
       // reschedule against the new launch component.
       if (r.accent != _iconAccent) {
         _iconAccent = r.accent;
+        setFaviconAccent(r.accent);
         setLauncherIconAccent(r.accent).then((switched) {
           if (switched) sync.refresh();
         });

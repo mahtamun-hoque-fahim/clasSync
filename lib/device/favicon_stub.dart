@@ -1,0 +1,1 @@
+void setFaviconAccent(String accent) {}
