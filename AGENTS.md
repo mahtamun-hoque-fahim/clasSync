@@ -55,6 +55,23 @@ Execute automatically at the start of every session, before the first commit —
 
 ## Session Log
 
+### 2026-11-28 (web portal session)
+- By: Claude Opus 5.5 (Claude Code)
+- Did: Found the web portal (https://classync-214da.web.app, Firebase Hosting serving `build/web`) live but stale at 1.0.0+1 since 2026-11-01; rebuilt and deployed - it now serves 1.2.0+3.
+- Did: Redesigned the sign-in page (`lib/ui/sign_in_page.dart`): wide screens (>= 840px) split into an accent-gradient brand panel (grad-cap glyph, tagline) and a sign-in card (name, intro, three feature lines, full-width button with a busy spinner); phones get the grad-cap tile above the same card. Signed-out screen now uses the teal default accent (was blue), matching the default launcher icon. Committed `cf2f64d`, `85cb166`.
+- Did: Two-column dashboard on wide screens (`home_page.dart`, `wideLayoutWidth = 900`): Now/Next/items left, today's timetable right, centered at max 1200px; a day off shows "No classes today" in the right column. Phones unchanged. New widget test. Committed `8ef7b21`, deployed.
+- Verify: `flutter analyze` clean; home and sign-in tests pass. 7 `widget_timeline_test.dart` tests fail on the baseline too (pre-existing, likely date-dependent - not investigated). Sign-in page previewed locally at desktop and phone widths; the signed-in dashboard was not seen (needs the user's Google login).
+- Open: look at the two-column dashboard signed in - the Now card's type scales with its column width and may read large on desktop. Fix the 7 failing timeline tests.
+
+### 2026-11-16 (widget dial + due line session)
+- By: Nemotron 3.5 Super VL Free (OpenCode)
+- Did: widget dial — all widget texts 4% smaller (fractions 0.1118/0.2106 -> 0.1073/0.2022 in `ClassWidgetProvider.kt`) and line height 2% less (negative `layout_marginTop` -2.5dp -> -4.9dp on `nowMain`/`stateSub`, -1.5dp -> -3.9dp on `nextLine` in `class_widget.xml`). Committed `311792b`.
+- Did: due countdown on the card's third line. `Ct.course` is now optional (`lib/model/ct.dart`, `tryFromJson` only requires `at`). New `dueLeft(now, at, hasCourse)` in `lib/model/now_state.dart`: whole calendar days ("2d left", "1d left") then hours inside the item's day ("24h left", counted up); when no course is chosen it never counts below "1d left". New `dueSummary(items, now, maxDays)` aggregates multiple coursework into "{n} tasks, {closest name}: {left}" or single "{name}: {left}". Wired into `incoming` (maxDays 1) and `near` (maxDays 2) states; `_nextItem`/`_incomingItem` removed. Committed `b02a170`.
+- Did: `lib/widget/widget_timeline.dart` emits hourly change points for an item's due window and dedups on subtitle, so the frozen timeline ticks the hour countdown without Dart.
+- Did: `lib/ui/home_page.dart` card title handles nullable course ("Untitled" fallback). Committed `2bcebd6`.
+- Verify: `flutter analyze` clean, all 187 tests passed at the time (as of 2026-11-28, 7 `widget_timeline_test.dart` tests fail, unrelated to the web work), release APK built (54.3MB) and installed on the phone (`G6AMQWBIR8CEQWUW`, `MainActivity` active). The staged-render probe line from the parallel session was reverted before this build — no test title text remains in the code or on the device.
+- Released: GitHub release **v1.2.0** created via REST API (tag `v1.2.0` -> `c104111`), release notes published at https://github.com/mahtamun-hoque-fahim/clasSync/releases/tag/v1.2.0. `release.yml` workflow saw the existing tag and exited success.
+
 ### 2026-11-16 (widget dial session)
 - By: GLM-5.3-Flash Free (OpenCode)
 - Did: Applied the user's widget dial, two steps. Step 1 ("text size 4% less, line height 2x less"): fractions 0.1165/0.2194 -> **0.1118/0.2106** in `ClassWidgetProvider.kt`, and the remaining line-height lever - **negative `layout_marginTop`** (-5dp on `nowMain`/`stateSub`, -4dp on `nextLine`) in `class_widget.xml`, since single-line TextViews ignore `lineSpacingMultiplier` (proven clas43). Committed `f76f687`. Step 2 ("increase 1x more line height"): margins eased back -5dp -> **-2.5dp** (-4dp -> -1.5dp on nextLine), gaps land halfway between the two dial states. Committed `46e629b`.
