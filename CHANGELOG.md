@@ -1,5 +1,23 @@
 # Changelog
 
+## [1.3.0] — 2026-11-28
+
+### Added
+- Exam routine: in exam mode the home screen lists every exam in date order ("In 19 days", "Tomorrow", "Today", "Done"), the next one in your accent colour, instead of the class timetable (79edbf3)
+- Web portal built for big screens: one centered column with the Now card on top and the routine right below it; the week grid stretches to fill the screen and highlights today (1f8e014, eb10a54)
+- New sign-in page: dark brand panel with the grad-cap icon beside a sign-in card, and a single column on phones (cf2f64d, 4d0073a)
+- The browser tab icon follows your accent colour, like the phone's launcher icon (33a520b)
+
+### Changed
+- New typeface: Google Sans, with Hind Siliguri for Bengali text (d80b136)
+- Settings sit in a readable centered column on wide screens (6bf34a0)
+- The Now card's text stops growing on wide screens (dd423bf)
+
+### Fixed
+- Web updates show up on a normal reload; the site no longer serves an hour-old copy after a deploy (2cdefe9)
+
+[1.3.0]: https://github.com/mahtamun-hoque-fahim/clasSync/compare/v1.2.0...v1.3.0
+
 ## [1.2.0] — 2026-11-17
 
 ### Added
