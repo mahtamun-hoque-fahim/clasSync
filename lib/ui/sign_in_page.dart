@@ -78,8 +78,11 @@ class _SignInPageState extends State<SignInPage> {
   }
 }
 
-/// The brand's darkish fill: the accent sunk toward black, in both themes.
-LinearGradient _darkBrand(Color accent) => LinearGradient(
+/// The brand's darkish fill: the raw teal swatch (the signed-out accent)
+/// sunk toward black. Built from the swatch, not the scheme, so it stays the
+/// same dark in light and dark mode.
+LinearGradient _darkBrand([Color accent = const Color(0xFF009688)]) =>
+    LinearGradient(
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
       colors: [
@@ -97,14 +100,13 @@ class _CapTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     return Container(
       width: size,
       height: size,
       padding: EdgeInsets.all(size * 0.16),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(size * 0.28),
-        gradient: _darkBrand(scheme.primary),
+        gradient: _darkBrand(),
       ),
       child: Image.asset('assets/icons/png/grad_cap.png', fit: BoxFit.contain),
     );
@@ -116,11 +118,10 @@ class _BrandPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
     const ink = Colors.white;
     return Container(
-      decoration: BoxDecoration(gradient: _darkBrand(scheme.primary)),
+      decoration: BoxDecoration(gradient: _darkBrand()),
       padding: const EdgeInsets.all(56),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
