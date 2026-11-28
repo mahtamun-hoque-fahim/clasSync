@@ -53,6 +53,9 @@ ThemeData buildTheme(String accent, {bool dark = false}) {
   final big = RoundedRectangleBorder(borderRadius: BorderRadius.circular(16));
   return ThemeData(
     useMaterial3: true,
+    fontFamily: 'Google Sans',
+    // Google Sans ships as a Latin subset; Bengali text uses Hind Siliguri.
+    fontFamilyFallback: const ['Hind Siliguri'],
     colorScheme: ColorScheme.fromSeed(
       seedColor: seed,
       brightness: dark ? Brightness.dark : Brightness.light,

@@ -57,4 +57,10 @@ void main() {
         buildTheme('blue').inputDecorationTheme.border as OutlineInputBorder;
     expect(border.borderRadius, BorderRadius.circular(12));
   });
+
+  test('text is Google Sans with Hind Siliguri for Bengali', () {
+    final style = buildTheme('blue', dark: true).textTheme.bodyMedium!;
+    expect(style.fontFamily, 'Google Sans');
+    expect(style.fontFamilyFallback, ['Hind Siliguri']);
+  });
 }
