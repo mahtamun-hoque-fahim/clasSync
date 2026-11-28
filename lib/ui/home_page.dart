@@ -188,40 +188,91 @@ class _HomePageState extends State<HomePage> {
           // The Now card walks the full state timeline: class, lab,
           // homecoming, home, incoming, day off, near, exam countdown.
           final state = nowState(r, _ctsData, now);
-          return ListView(
-            padding: const EdgeInsets.all(12),
-            children: [
-              _StateCard(state: state, accent: r.accent),
-              _SlotCard(
-                label: 'Next',
-                slot: t.next,
-                empty: t.isClassDay ? 'No more classes today' : 'No classes today',
+          final main = [
+            _StateCard(state: state, accent: r.accent),
+            _SlotCard(
+              label: 'Next',
+              slot: t.next,
+              empty: t.isClassDay ? 'No more classes today' : 'No classes today',
+            ),
+            _ctSection(r.courseNames()),
+          ];
+          final todayHeader = Padding(
+            padding: const EdgeInsets.all(8),
+            child: Text('Today', style: Theme.of(context).textTheme.titleMedium),
+          );
+          final todayRows = [
+            for (final (period, cell) in t.periods)
+              _TodayRow(
+                period: period,
+                cell: cell,
+                live: isOnNow(period, cell, now),
+                accent: r.accent,
               ),
-              _ctSection(r.courseNames()),
-              if (t.isClassDay) ...[
-                const SizedBox(height: 12),
-                Padding(
-                  padding: const EdgeInsets.all(8),
-                  child: Text(
-                    'Today',
-                    style: Theme.of(context).textTheme.titleMedium,
+          ];
+          return LayoutBuilder(
+            builder: (context, box) {
+              if (box.maxWidth < wideLayoutWidth) {
+                return ListView(
+                  padding: const EdgeInsets.all(12),
+                  children: [
+                    ...main,
+                    if (t.isClassDay) ...[
+                      const SizedBox(height: 12),
+                      todayHeader,
+                      ...todayRows,
+                    ],
+                  ],
+                );
+              }
+              // Wide screens (the web dashboard): Now, Next and items on the
+              // left, today's timetable beside them, centered at a readable
+              // width instead of stretched across the window.
+              return Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1200),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        flex: 5,
+                        child: ListView(
+                          padding: const EdgeInsets.all(24),
+                          children: main,
+                        ),
+                      ),
+                      Expanded(
+                        flex: 4,
+                        child: ListView(
+                          padding: const EdgeInsets.fromLTRB(0, 24, 24, 24),
+                          children: [
+                            todayHeader,
+                            if (t.isClassDay)
+                              ...todayRows
+                            else
+                              const Card(
+                                child: ListTile(
+                                  leading: Icon(Icons.event_busy_outlined),
+                                  title: Text('No classes today'),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                for (final (period, cell) in t.periods)
-                  _TodayRow(
-                    period: period,
-                    cell: cell,
-                    live: isOnNow(period, cell, now),
-                    accent: r.accent,
-                  ),
-              ],
-            ],
+              );
+            },
           );
         },
       ),
     );
   }
 }
+
+/// From this width up the dashboard shows two columns.
+const double wideLayoutWidth = 900;
 
 /// One row of today's timetable. The class that is running right now is filled
 /// with the accent gradient, so the current slot stands out from the rest.

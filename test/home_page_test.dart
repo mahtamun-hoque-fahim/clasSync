@@ -177,4 +177,16 @@ void main() {
     expect(gradientsOf('Next'), everyElement(isNull));
     await finish(tester);
   });
+
+  testWidgets('a wide screen puts today beside the Now card', (tester) async {
+    tester.view.physicalSize = const Size(1280, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await pump(tester, FakeRepo(Routine.empty()), unlocked: true);
+    await tester.pump();
+    final today = tester.getTopLeft(find.text('Today'));
+    final now = tester.getTopLeft(find.text('Next'));
+    expect(today.dx, greaterThan(now.dx + 300));
+    await finish(tester);
+  });
 }
