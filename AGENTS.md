@@ -64,6 +64,10 @@ Execute automatically at the start of every session, before the first commit —
 - Did: Big-screen pass after the user's feedback: week grid stretches to fill wide screens (`WeekGrid`, today's day name highlighted) and sits under the dashboard; Now card type stops growing past 440px; settings centered at 720px. Committed `1f8e014`, `dd423bf`, `6bf34a0`.
 - Did: Google Sans (Latin subset, ~60 KB per weight) with Hind Siliguri fallback for Bengali, bundled in `assets/fonts/` with OFL licences. Committed `d80b136`.
 - Did: Exam mode shows an **Exam routine** (`lib/ui/exam_routine.dart`) instead of Next, today's periods and the week grid: one card per exam by date, "In N days"/"Tomorrow"/"Today"/"Done", next exam on the accent gradient, past dimmed. Committed `79edbf3`. Release APK installed on the phone and verified (Math-3 next in 19 days, BE/DM/STAT below); web deployed.
+- Did: Sign-in page: brand panel pinned to a dark teal gradient in both themes, form side on `scheme.primary` (deep in light, light tint in dark). Wide dashboard is now one centered 1000px column: Now card, then the routine (exam routine, or today + week grid), then items. Committed `4d0073a`, `f2ce58d`, `eb10a54`.
+- Did: `firebase.json` serves every file with `Cache-Control: no-cache` - Hosting's default `max-age=3600` was why deploys only showed after clearing site data. ETag revalidation keeps unchanged files at 304. Committed `2cdefe9`.
+- Did: Favicon follows the accent: `tool/generate_icons.js` writes `web/icons/favicon-<swatch>.png`; `lib/device/favicon.dart` (conditional export, `dart:js_interop` on web, no-op elsewhere) swaps `<link rel="icon">` when the routine's accent changes. Committed `2b34d9d`, `33a520b`. Not verified signed in (needs the user's login); not yet in an APK.
+- Watch out: `pubspec.yaml`/`pubspec.lock` carry an uncommitted `shared_preferences` dependency from another session - left untouched.
 - Open: look at the two-column dashboard signed in - the Now card's type scales with its column width and may read large on desktop. Fix the 7 failing timeline tests.
 
 ### 2026-11-16 (widget dial + due line session)
