@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+- The update dialog shows release notes as clean headings and bullets instead of raw markdown symbols (1081b58)
+
 ## [1.4.0] — 2026-11-28
 
 ### Added
