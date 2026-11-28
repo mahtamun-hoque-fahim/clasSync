@@ -41,19 +41,176 @@ class _SignInPageState extends State<SignInPage> {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final form = _SignInForm(busy: _busy, onSignIn: _signIn);
     return Scaffold(
-      body: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text('ClasSync', style: Theme.of(context).textTheme.headlineMedium),
-            const SizedBox(height: 24),
-            FilledButton.icon(
-              onPressed: _busy ? null : _signIn,
-              icon: const Icon(Icons.login),
-              label: const Text('Sign in with Google'),
+      backgroundColor: scheme.surfaceContainerLow,
+      body: LayoutBuilder(
+        builder: (context, box) {
+          // Wide screens (the web dashboard) split into a brand panel and
+          // the form; phones keep one centered column.
+          if (box.maxWidth >= 840) {
+            return Row(
+              children: [
+                const Expanded(child: _BrandPanel()),
+                Expanded(child: Center(child: form)),
+              ],
+            );
+          }
+          return Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const _CapTile(size: 88),
+                  const SizedBox(height: 24),
+                  form,
+                ],
+              ),
             ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// The grad-cap glyph on the accent gradient, the same art as the launcher
+/// icon.
+class _CapTile extends StatelessWidget {
+  final double size;
+
+  const _CapTile({required this.size});
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      width: size,
+      height: size,
+      padding: EdgeInsets.all(size * 0.16),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(size * 0.28),
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Color.alphaBlend(scheme.primary.withValues(alpha: 0.7), scheme.surface),
+            scheme.primary,
           ],
+        ),
+      ),
+      child: Image.asset('assets/icons/png/grad_cap.png', fit: BoxFit.contain),
+    );
+  }
+}
+
+class _BrandPanel extends StatelessWidget {
+  const _BrandPanel();
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final text = Theme.of(context).textTheme;
+    final ink = scheme.onPrimary;
+    return Container(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Color.alphaBlend(scheme.primary.withValues(alpha: 0.75), scheme.surface),
+            scheme.primary,
+          ],
+        ),
+      ),
+      padding: const EdgeInsets.all(56),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Image.asset('assets/icons/png/grad_cap.png', width: 96, height: 96),
+          const SizedBox(height: 32),
+          Text(
+            'Your week of classes,\nalways one glance away.',
+            style: text.displaySmall?.copyWith(
+              color: ink,
+              fontWeight: FontWeight.w700,
+              height: 1.15,
+            ),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            'The same routine as your phone, on any screen.',
+            style: text.titleMedium?.copyWith(color: ink.withValues(alpha: 0.85)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SignInForm extends StatelessWidget {
+  final bool busy;
+  final VoidCallback onSignIn;
+
+  const _SignInForm({required this.busy, required this.onSignIn});
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final text = Theme.of(context).textTheme;
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 400),
+      child: Card(
+        elevation: 0,
+        color: scheme.surface,
+        child: Padding(
+          padding: const EdgeInsets.all(32),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'ClasSync',
+                style: text.headlineMedium?.copyWith(fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'Sign in to see your routine, class tests and exams.',
+                style: text.bodyLarge?.copyWith(color: scheme.onSurfaceVariant),
+              ),
+              const SizedBox(height: 24),
+              for (final (icon, line) in const [
+                (Icons.schedule, 'What is on now, and what comes next'),
+                (Icons.assignment_outlined, 'Class tests, assignments and exams'),
+                (Icons.sync, 'Synced with the ClasSync phone app'),
+              ])
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Row(
+                    children: [
+                      Icon(icon, size: 20, color: scheme.primary),
+                      const SizedBox(width: 12),
+                      Expanded(child: Text(line, style: text.bodyMedium)),
+                    ],
+                  ),
+                ),
+              const SizedBox(height: 16),
+              FilledButton.icon(
+                onPressed: busy ? null : onSignIn,
+                style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+                icon: busy
+                    ? const SizedBox.square(
+                        dimension: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.login),
+                label: const Text('Sign in with Google'),
+              ),
+            ],
+          ),
         ),
       ),
     );
