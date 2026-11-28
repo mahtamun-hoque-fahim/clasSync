@@ -44,7 +44,9 @@ class _SignInPageState extends State<SignInPage> {
     final scheme = Theme.of(context).colorScheme;
     final form = _SignInForm(busy: _busy, onSignIn: _signIn);
     return Scaffold(
-      backgroundColor: scheme.surfaceContainerLow,
+      // The form side sits on the primary: deep in light mode, a light
+      // tint in dark mode, so it follows the theme.
+      backgroundColor: scheme.primary,
       body: LayoutBuilder(
         builder: (context, box) {
           // Wide screens (the web dashboard) split into a brand panel and
@@ -76,7 +78,17 @@ class _SignInPageState extends State<SignInPage> {
   }
 }
 
-/// The grad-cap glyph on the accent gradient, the same art as the launcher
+/// The brand's darkish fill: the accent sunk toward black, in both themes.
+LinearGradient _darkBrand(Color accent) => LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [
+        Color.lerp(accent, Colors.black, 0.55)!,
+        Color.lerp(accent, Colors.black, 0.8)!,
+      ],
+    );
+
+/// The grad-cap glyph on the brand's dark gradient, the same art as the launcher
 /// icon.
 class _CapTile extends StatelessWidget {
   final double size;
@@ -92,14 +104,7 @@ class _CapTile extends StatelessWidget {
       padding: EdgeInsets.all(size * 0.16),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(size * 0.28),
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            Color.alphaBlend(scheme.primary.withValues(alpha: 0.7), scheme.surface),
-            scheme.primary,
-          ],
-        ),
+        gradient: _darkBrand(scheme.primary),
       ),
       child: Image.asset('assets/icons/png/grad_cap.png', fit: BoxFit.contain),
     );
@@ -113,18 +118,9 @@ class _BrandPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
-    final ink = scheme.onPrimary;
+    const ink = Colors.white;
     return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Color.alphaBlend(scheme.primary.withValues(alpha: 0.75), scheme.surface),
-            scheme.primary,
-          ],
-        ),
-      ),
+      decoration: BoxDecoration(gradient: _darkBrand(scheme.primary)),
       padding: const EdgeInsets.all(56),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
