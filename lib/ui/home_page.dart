@@ -244,48 +244,27 @@ class _HomePageState extends State<HomePage> {
                   ],
                 );
               }
-              // Wide screens (the web dashboard): Now, Next and items on the
-              // left, today's timetable beside them, the whole week below -
-              // one scrolling page, centered at a readable width.
+              // Wide screens (the web dashboard): one centered column - the
+              // big Now card on top, the routine right below it (exam
+              // routine in exam mode; today and the week otherwise), then
+              // the upcoming items.
               return SingleChildScrollView(
                 padding: const EdgeInsets.all(24),
                 child: Center(
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 1280),
+                    constraints: const BoxConstraints(maxWidth: 1000),
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(flex: 5, child: Column(children: main)),
-                            const SizedBox(width: 24),
-                            Expanded(
-                              flex: 4,
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: exams
-                                    ? [examHeader, examRoutine]
-                                    : [
-                                        todayHeader,
-                                        if (t.isClassDay)
-                                          ...todayRows
-                                        else
-                                          const Card(
-                                            child: ListTile(
-                                              leading: Icon(
-                                                Icons.event_busy_outlined,
-                                              ),
-                                              title: Text('No classes today'),
-                                            ),
-                                          ),
-                                      ],
-                              ),
-                            ),
-                          ],
-                        ),
-                        if (!exams) ...[
-                          const SizedBox(height: 24),
+                        // Now card, plus Next outside exam mode.
+                        ...main.take(main.length - 1),
+                        const SizedBox(height: 16),
+                        if (exams) ...[
+                          examHeader,
+                          examRoutine,
+                        ] else ...[
+                          if (t.isClassDay) ...[todayHeader, ...todayRows],
+                          const SizedBox(height: 8),
                           Padding(
                             padding: const EdgeInsets.all(8),
                             child: Text(
@@ -295,6 +274,8 @@ class _HomePageState extends State<HomePage> {
                           ),
                           WeekGrid(routine: r, repo: widget.repo),
                         ],
+                        const SizedBox(height: 16),
+                        main.last,
                       ],
                     ),
                   ),
@@ -308,7 +289,7 @@ class _HomePageState extends State<HomePage> {
   }
 }
 
-/// From this width up the dashboard shows two columns.
+/// From this width up the dashboard uses the centered wide layout.
 const double wideLayoutWidth = 900;
 
 /// One row of today's timetable. The class that is running right now is filled
