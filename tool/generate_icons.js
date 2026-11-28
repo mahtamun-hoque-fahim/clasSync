@@ -201,6 +201,11 @@ console.log('  ', path.relative(ROOT, colors));
 // ---------------------------------------------------------------------------
 console.log('Web icons:');
 write(compose({ size: 32, inset: LEGACY_INSET, bg: BRAND }), path.join(WEB, 'favicon.png'), 32);
+// Per-swatch favicons: the web app swaps the tab icon to the user's accent
+// (lib/device/favicon_web.dart), like the launcher aliases on Android.
+for (const [name, hex] of Object.entries(SWATCHES)) {
+  write(compose({ size: 32, inset: LEGACY_INSET, bg: hex }), path.join(WEB, 'icons', `favicon-${name}.png`), 32);
+}
 write(compose({ size: 192, inset: LEGACY_INSET, bg: BRAND }), path.join(WEB, 'icons', 'Icon-192.png'), 192);
 write(compose({ size: 512, inset: LEGACY_INSET, bg: BRAND }), path.join(WEB, 'icons', 'Icon-512.png'), 512);
 write(compose({ size: 192, inset: MASKABLE_INSET, bg: BRAND }), path.join(WEB, 'icons', 'Icon-maskable-192.png'), 192);
