@@ -62,7 +62,7 @@ class ClasSyncApp extends StatelessWidget {
         if (user == null) {
           // No routine is readable while signed out, so follow the system.
           return const ClasSyncMaterialApp(
-            accent: 'blue',
+            accent: 'teal',
             themeMode: 'system',
             home: SignInPage(),
           );
