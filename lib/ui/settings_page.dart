@@ -219,8 +219,14 @@ class _SettingsPageState extends State<SettingsPage> {
           if (r == null) {
             return const Center(child: CircularProgressIndicator());
           }
+          // Wide screens keep a readable column; the padding (not a
+          // ConstrainedBox) centers it so the scrollbar stays at the edge.
+          final side = (MediaQuery.sizeOf(context).width - 720) / 2;
           return ListView(
-            padding: const EdgeInsets.all(12),
+            padding: EdgeInsets.symmetric(
+              horizontal: side > 12 ? side : 12,
+              vertical: 12,
+            ),
             children: [
               _heading(context, 'Accent color'),
               Wrap(
