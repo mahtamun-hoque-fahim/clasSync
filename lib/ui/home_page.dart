@@ -226,40 +226,52 @@ class _HomePageState extends State<HomePage> {
                 );
               }
               // Wide screens (the web dashboard): Now, Next and items on the
-              // left, today's timetable beside them, centered at a readable
-              // width instead of stretched across the window.
-              return Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 1200),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        flex: 5,
-                        child: ListView(
-                          padding: const EdgeInsets.all(24),
-                          children: main,
-                        ),
-                      ),
-                      Expanded(
-                        flex: 4,
-                        child: ListView(
-                          padding: const EdgeInsets.fromLTRB(0, 24, 24, 24),
+              // left, today's timetable beside them, the whole week below -
+              // one scrolling page, centered at a readable width.
+              return SingleChildScrollView(
+                padding: const EdgeInsets.all(24),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 1280),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            todayHeader,
-                            if (t.isClassDay)
-                              ...todayRows
-                            else
-                              const Card(
-                                child: ListTile(
-                                  leading: Icon(Icons.event_busy_outlined),
-                                  title: Text('No classes today'),
-                                ),
+                            Expanded(flex: 5, child: Column(children: main)),
+                            const SizedBox(width: 24),
+                            Expanded(
+                              flex: 4,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  todayHeader,
+                                  if (t.isClassDay)
+                                    ...todayRows
+                                  else
+                                    const Card(
+                                      child: ListTile(
+                                        leading: Icon(Icons.event_busy_outlined),
+                                        title: Text('No classes today'),
+                                      ),
+                                    ),
+                                ],
                               ),
+                            ),
                           ],
                         ),
-                      ),
-                    ],
+                        const SizedBox(height: 24),
+                        Padding(
+                          padding: const EdgeInsets.all(8),
+                          child: Text(
+                            'This week',
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                        ),
+                        WeekGrid(routine: r, repo: widget.repo),
+                      ],
+                    ),
                   ),
                 ),
               );
@@ -369,7 +381,9 @@ class _StateCard extends StatelessWidget {
             // (313.5 x 121.5 dp on the reference phone), so the app card
             // scales exactly like the widget does on resize.
             final w = box.maxWidth.isFinite ? box.maxWidth : 328.0;
-            final unit = w / 2.58;
+            // Type stops growing past a phone-and-a-bit width, so the card
+            // does not shout on a desktop column.
+            final unit = (w < 440 ? w : 440) / 2.58;
             // The app card's ink: white on the accent gradient, per the
             // user's live feedback (the widget keeps its black ink on the
             // white card). Type runs 4% under the widget's dial here.
@@ -434,8 +448,8 @@ class _StateCard extends StatelessWidget {
                     child: Center(
                       child: Image.asset(
                         'assets/icons/png/${state.icon}.png',
-                        width: 0.47 * 0.35 * w,
-                        height: 0.47 * 0.35 * w,
+                        width: 0.47 * 0.35 * unit * 2.58,
+                        height: 0.47 * 0.35 * unit * 2.58,
                         fit: BoxFit.contain,
                       ),
                     ),
