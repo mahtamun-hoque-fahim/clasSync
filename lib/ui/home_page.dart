@@ -13,6 +13,7 @@ import '../model/today.dart';
 import '../theme.dart';
 import 'ct_editor.dart';
 import 'exam_routine.dart';
+import '../update/app_update.dart';
 import 'grid_page.dart';
 import 'settings_page.dart';
 import 'sync_error.dart';
@@ -52,7 +53,13 @@ class _HomePageState extends State<HomePage> {
       (cts) => setState(() => _ctsData = cts),
       onError: (_) {},
     );
-    _askForPermissions();
+    // The update offer waits for the permissions dialog, never on top of it.
+    _askForPermissions().then((_) => _checkForUpdate());
+  }
+
+  Future<void> _checkForUpdate() async {
+    final info = await checkForUpdate();
+    if (info != null && mounted) await offerUpdate(context, info);
   }
 
   Future<void> _askForPermissions() async {
